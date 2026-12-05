@@ -1,30 +1,53 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:citas_medicas/data/datos_paciente.dart';
 import 'package:citas_medicas/main.dart';
 
+Future<void> escribir(WidgetTester tester, String usuario, String clave) async {
+  await tester.enterText(find.widgetWithText(TextFormField, 'Usuario'), usuario);
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'Contraseña'),
+    clave,
+  );
+  await tester.tap(find.text('Ingresar'));
+  await tester.pump(); // valida el formulario
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  setUp(() => usuarioActual = null);
+
+  testWidgets('Login: campos vacíos muestran mensajes', (tester) async {
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text('Ingresar'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Ingresa tu usuario'), findsOneWidget);
+    expect(find.text('Ingresa tu contraseña'), findsOneWidget);
+    expect(usuarioActual, isNull);
+  });
+
+  testWidgets('Login: credenciales inválidas conservan el usuario',
+      (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await escribir(tester, 'paciente', 'clave123');
+    await tester.pump(const Duration(seconds: 1)); // carga simulada
+
+    expect(
+      find.text('Usuario o contraseña incorrectos. Intenta de nuevo.'),
+      findsOneWidget,
+    );
+    expect(find.text('paciente'), findsOneWidget); // usuario conservado
+    expect(usuarioActual, isNull);
+  });
+
+  testWidgets('Login: credenciales válidas ingresan', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await escribir(tester, 'paciente', 'Demo1234');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(usuarioActual, isNotNull);
+    expect(find.text('Iniciar sesión'), findsNothing);
   });
 }
