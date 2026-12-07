@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/datos_paciente.dart';
-import 'directorio.dart';
+import 'menu.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -42,7 +42,8 @@ class _LoginState extends State<Login> {
     // 3. Validar credenciales contra el usuario de prueba.
     final usuario = _usuarioCtrl.text.trim();
     final contrasena = _contrasenaCtrl.text;
-    final correctas = usuario == usuarioPrueba['usuario'] &&
+    final correctas =
+        usuario == usuarioPrueba['usuario'] &&
         contrasena == usuarioPrueba['contrasena'];
 
     if (!correctas) {
@@ -58,15 +59,16 @@ class _LoginState extends State<Login> {
     usuarioActual = usuarioPrueba;
     setState(() => _cargando = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Bienvenida, ${usuarioPrueba['nombre']}')),
-    );
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text('Bienvenida, ${usuarioPrueba['nombre']}')),
+      );
 
     // pushReplacement: al ingresar no se puede volver al login con "atrás".
-    // TODO (paso 3): cambiar Directorio por el menú principal.
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const Directorio()),
+      MaterialPageRoute(builder: (context) => const Menu()),
     );
   }
 

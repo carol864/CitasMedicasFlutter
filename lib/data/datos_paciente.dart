@@ -1,5 +1,3 @@
-
-
 // USUARIO DE PRUEBA
 // Credenciales para la demostración:
 //   Usuario:    paciente
@@ -164,5 +162,23 @@ DateTime fechaHoraCita(Map<String, dynamic> cita) {
     fecha.day,
     int.parse(partes[0]),
     int.parse(partes[1]),
+  );
+}
+
+// true si las dos fechas son el mismo día (sin importar la hora).
+bool mismoDia(DateTime a, DateTime b) {
+  return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+// Un horario está ocupado si hay una cita ACTIVA con ese médico, ese día
+// y esa hora. Las citas canceladas no cuentan: por eso al cancelar una
+// cita su horario queda libre de inmediato para otro paciente.
+bool horarioOcupado(String medicoId, DateTime fecha, String hora) {
+  return citas.any(
+    (c) =>
+        c['estado'] == estadoActiva &&
+        c['medicoId'] == medicoId &&
+        mismoDia(c['fecha'], fecha) &&
+        c['hora'] == hora,
   );
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/directorio.dart';
+import 'screens/login.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Citas médicas',
       debugShowCheckedModeBanner: false,
-      home: const Directorio(),
+      home: const Login(),
     );
   }
 }
