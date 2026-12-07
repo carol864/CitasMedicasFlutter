@@ -30,6 +30,17 @@ void main() {
     expect(usuarioActual, isNull);
   });
 
+  testWidgets('Login: contraseña corta muestra mensaje', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await escribir(tester, 'paciente', '123');
+
+    expect(
+      find.text('La contraseña tiene al menos 6 caracteres'),
+      findsOneWidget,
+    );
+    expect(usuarioActual, isNull);
+  });
+
   testWidgets('Login: credenciales inválidas conservan el usuario', (
     tester,
   ) async {

@@ -98,6 +98,30 @@ void main() {
     expect(find.text('Cancelar cita'), findsNothing); // ya no se ofrece
   });
 
+  testWidgets('Mientras se procesa, los botones se desactivan', (tester) async {
+    await abrirMisCitas(tester);
+    await tocar(tester, 'Cancelar cita');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sí, cancelar'));
+    // Avanza solo 100 ms: la carga simulada (600 ms) sigue en curso.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Durante la carga simulada, el botón ya no responde: un segundo
+    // toque no repite la cancelación.
+    final boton = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Cancelar cita'),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+    expect(boton.onPressed, isNull);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(citaPorId('c1')['estado'], estadoCancelada);
+  });
+
   testWidgets('Simulación: marcar atendida una cita pasada', (tester) async {
     await abrirMisCitas(tester);
 
