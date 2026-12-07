@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'solicitud_cita.dart';
+
 class DetalleMedico extends StatelessWidget {
   final Map<String, dynamic> medico;
 
@@ -60,7 +62,12 @@ class DetalleMedico extends StatelessWidget {
             SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                // TODO: ir a la pantalla de solicitud de cita con este médico
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SolicitudCita(medico: medico),
+                  ),
+                );
               },
               child: Text('Solicitar cita'),
             ),
